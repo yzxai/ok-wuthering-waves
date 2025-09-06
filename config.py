@@ -10,7 +10,7 @@ version = "dev"
 
 
 def calculate_pc_exe_path(running_path):
-    game_exe_folder = Path(running_path).parents[3]
+    game_exe_folder = Path(running_path).parents
     return str(game_exe_folder / "Wuthering Waves.exe")
 
 
@@ -37,7 +37,7 @@ def make_bottom_right_black(frame):
         start_y = height - black_height
 
         # Create a black rectangle (NumPy array of zeros)
-        black_rect = np.zeros((black_height, black_width, frame.shape[2]), dtype=frame.dtype)  # Ensure same dtype
+        black_rect = np.zeros((black_height, black_width, frame.shape), dtype=frame.dtype)  # Ensure same dtype
 
         # Replace the bottom-right portion of the frame with the black rectangle
         frame[start_y:height, start_x:width] = black_rect
@@ -68,13 +68,57 @@ monthly_card_config_option = ConfigOption('Monthly Card Config', {
     'Monthly Card Time': 'Your computer\'s local time when the monthly card will popup, hour in (1-24)'
 })
 
+enhance_echo_config_option = ConfigOption('New Enhance Echo Config', {
+    'mode': 'simulation',
+    'active_preset': 'Jinhsi_DPS',
+    'presets': {
+        'Jinhsi_DPS': {
+            'description': 'Default preset for Jinhsi (DPS)',
+            'target_costs': [4, 3, 1],
+            'main_stats_priority': {
+                '暴击率': 100,
+                '暴击伤害': 100,
+                '衍射伤害加成': 90,
+                '攻击力百分比': 80,
+            },
+            'sub_stats_weight': {
+                '暴击率': 20,
+                '暴击伤害': 20,
+                '攻击力百分比': 15,
+                '共鸣解放伤害加成': 12,
+                '攻击力': 10,
+                '共鸣效率': 8,
+            },
+            'score_threshold_lock': 70,
+            'score_threshold_upgrade': 85,
+        },
+        'Generic_Support': {
+            'description': 'Generic preset for support characters',
+            'target_costs': [4, 3, 1],
+            'main_stats_priority': {
+                '治疗效果加成': 100,
+                '共鸣效率': 90,
+            },
+            'sub_stats_weight': {
+                '共鸣效率': 20,
+                '生命值百分比': 15,
+                '防御力百分比': 15,
+            },
+            'score_threshold_lock': 60,
+            'score_threshold_upgrade': 80,
+        }
+    },
+    'recycle_unmatched_blue_green': False,
+}, description='Configure the new auto echo enhancement task.')
+
+
 config = {
     'debug': False,  # Optional, default: False
     'use_gui': True,
     'config_folder': 'configs',
     'screenshot_processor': make_bottom_right_black,
     'gui_icon': 'icon.png',
-    'global_configs': [key_config_option, pick_echo_config_option, monthly_card_config_option],
+    'global_configs': [key_config_option, pick_echo_config_option, monthly_card_config_option, enhance_echo_config_option],
     'ocr': {
         'lib': 'onnxocr',
         'params': {
@@ -173,6 +217,7 @@ config = {
         ["src.task.SimulationTask", "SimulationTask"],
         ["src.task.TacetTask", "TacetTask"],
         ["src.task.DiagnosisTask", "DiagnosisTask"],
+        ["src.task.NewAutoEnhanceEchoTask", "NewAutoEnhanceEchoTask"],
     ], 'trigger_tasks': [
         ["src.task.AutoCombatTask", "AutoCombatTask"],
         ["src.task.AutoPickTask", "AutoPickTask"],
